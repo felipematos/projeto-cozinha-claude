@@ -200,6 +200,43 @@ export function lavaLoucasFrente() {
   });
 }
 
+/** Frente do micro-ondas (54 × 30 cm úteis): porta de vidro espelhado escuro com reflexo e, à direita, faixa de
+ *  comandos (display + teclas), como o aparelho existente (foto móveis/forno microondas.jpg). */
+export function microondasFrente() {
+  return canvasTex('moFrente', [640, 356], (g, W, H) => {
+    const pw = Math.round(W * 0.17), dw = W - pw;                       // faixa de comandos ≈ 9 cm
+    // porta: vidro escuro espelhado, com moldura um pouco mais clara
+    const vd = g.createLinearGradient(0, 0, 0, H); vd.addColorStop(0, '#2a2e33'); vd.addColorStop(0.55, '#16191c'); vd.addColorStop(1, '#0f1113');
+    g.fillStyle = vd; g.fillRect(0, 0, dw, H);
+    g.strokeStyle = '#3a3f45'; g.lineWidth = 6; g.strokeRect(3, 3, dw - 6, H - 6);
+    // reflexos: faixa diagonal larga + fio de luz
+    g.save(); g.beginPath(); g.rect(8, 8, dw - 16, H - 16); g.clip();
+    const rf = g.createLinearGradient(0, 0, dw, H); rf.addColorStop(0.18, 'rgba(255,255,255,0)'); rf.addColorStop(0.3, 'rgba(255,255,255,0.13)'); rf.addColorStop(0.42, 'rgba(255,255,255,0)');
+    g.fillStyle = rf; g.fillRect(0, 0, dw, H);
+    g.fillStyle = 'rgba(255,255,255,0.07)'; g.beginPath(); g.moveTo(dw * 0.62, 8); g.lineTo(dw * 0.7, 8); g.lineTo(dw * 0.48, H - 8); g.lineTo(dw * 0.4, H - 8); g.fill();
+    g.restore();
+    g.fillStyle = 'rgba(200,204,208,0.55)'; g.font = '600 15px sans-serif'; g.fillText('MICRO-ONDAS', 22, H - 22);   // logotipo genérico
+    // fresta entre porta e painel
+    g.fillStyle = '#050607'; g.fillRect(dw - 2, 0, 5, H);
+    // faixa de comandos: preto fosco com display e teclas
+    g.fillStyle = '#1d2024'; g.fillRect(dw + 3, 0, pw - 3, H);
+    g.strokeStyle = '#8f959b'; g.lineWidth = 2; g.strokeRect(dw + 4, 2, pw - 6, H - 4);
+    const px = dw + 12, bw = pw - 24;
+    g.fillStyle = '#0b0d0e'; g.fillRect(px, 16, bw, 34);
+    g.fillStyle = '#56d6f0'; g.font = 'bold 22px monospace'; g.textAlign = 'center'; g.fillText('12:00', px + bw / 2, 41);
+    g.font = '9px sans-serif';
+    for (let r = 0; r < 9; r++) {
+      const y = 64 + r * 26;
+      for (let c = 0; c < (r < 7 ? 2 : 1); c++) {
+        const bx = r < 7 ? px + c * (bw / 2 + 2) : px, w = r < 7 ? bw / 2 - 2 : bw;
+        g.fillStyle = r === 8 ? '#3a8f4c' : '#2b2f34'; g.fillRect(bx, y, w, 20);
+        g.fillStyle = 'rgba(220,224,228,0.75)'; g.fillRect(bx + w / 2 - 6, y + 9, 12, 2);
+      }
+    }
+    g.textAlign = 'start';
+  });
+}
+
 /** Tecidos de pano de prato / toalha. */
 export function tecido(v = 0) {
   return canvasTex('tecido' + v, 256, (g, W, H) => {

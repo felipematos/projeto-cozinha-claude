@@ -64,6 +64,23 @@ export function moduleFronts(a, b, y0, y1, isSink = () => false) {
   return panels;
 }
 
+/** Micro-ondas existente (cm): L × A × P. */
+export const MICROONDAS = { w: 54, h: 31, d: 37.5 };
+
+/**
+ * Nicho aberto do micro-ondas na torre, logo acima do vão da lava-louças (cm, a partir da base da torre).
+ * it.mo = { elev, h } (base do vão e altura útil); ausente = ligado com valores padrão (layouts antigos); it.mo === false desliga.
+ * Retorna null sem nicho. travessa = prateleira de madeira entre o topo da lava-louças e a base do nicho.
+ */
+export function torreMO(it) {
+  if (it.mo === false) return null;
+  const e = it.llElev ?? 50, topLL = e + 86, mo = it.mo || {};
+  const h = mo.h ?? 40, y0 = Math.max(topLL + 2, mo.elev ?? topLL + 4), y1 = y0 + h;
+  if (y1 > it.h - 20) return null;                                      // torre baixa demais: sem nicho
+  const lat = Math.max(2, (it.w - 60) / 2);                              // laterais: vão útil de 60 cm (torre de 65)
+  return { y0, y1, h, travessa: y0 - topLL, lat, x0: -it.w / 2 + lat, x1: it.w / 2 - lat, L: it.w - 2 * lat };
+}
+
 /** Em qual parede o fundo do móvel encosta. */
 export function wallOf(it) {
   const p = toPlan(it, 0, it.d / 2), T = 4;
@@ -101,15 +118,17 @@ export function cabinetSpec(it, items) {
     s.estrutura = { rodape: plinth, recuoRodape: 4, corpo: carcH, tampo: t('{n} cm (madeira, mesmo acabamento)', { n: top }) };
     s.panels.push(...moduleFronts(-hw + 1, hw - 1, plinth + 0.4, plinth + carcH - 0.4));
   } else if (it.kind === 'torreLL') {
-    const e = it.llElev ?? 50, upH = H - (e + 86), nUp = upH > 75 ? 2 : 1, dh = upH / nUp;
+    const e = it.llElev ?? 50, mo = torreMO(it), up0 = mo ? mo.y1 : e + 86, upH = H - up0, nUp = upH > 75 ? 2 : 1, dh = upH / nUp;
     s.estrutura = { rodape: 10, recuoRodape: 6, corpo: H - 10 };
     s.panels.push({ tipo: 'gaveta', x0: -hw + 0.5, x1: hw - 0.5, y0: 10.5, y1: e - 0.5, knob: [0, (10.5 + e - 0.5) / 2] });
     s.panels.push({ tipo: 'lavaloucas', x0: -29.5, x1: 29.5, y0: e, y1: e + 85 });
+    if (mo) s.panels.push({ tipo: 'microondas', x0: mo.x0, x1: mo.x1, y0: mo.y0, y1: mo.y1, aparelho: MICROONDAS });
     for (let i = 0; i < nUp; i++) {
-      const y0 = e + 86 + dh * i;
+      const y0 = up0 + dh * i;
       s.panels.push({ tipo: 'porta', x0: -hw + 0.5, x1: hw - 0.5, y0, y1: y0 + dh - 1, knob: [hw - 6, i === 0 ? y0 + dh - 10 : y0 + 10], abertura: 'esq' });
     }
     s.notas.push(t('Vão para lava-louças embutida: 60 × 86 cm (aparelho 59 × 85 × 59), base a {e} cm do piso; prever ponto de água, esgoto e tomada.', { e }));
+    if (mo) s.notas.push(t('Nicho para micro-ondas: vão {l} × {h} cm (aparelho 54 × 31 × 37,5), base a {e} cm do piso, sobre travessa de madeira de {t} cm acima da lava-louças; prever tomada dedicada 10 A no fundo do nicho e folga de ventilação.', { l: r1(mo.L), h: r1(mo.h), e: r1(mo.y0 + (it.elev || 0)), t: r1(mo.travessa) }));
   } else if (it.kind === 'suspenso') {
     const n = it.portas || Math.max(1, Math.round(W / 45)), dw = W / n, open = new Set(it.nichos || []);   // it.portas fixa a quantidade
     s.estrutura = { corpo: H, fixacao: t('trilho/suporte oculto na parede') };

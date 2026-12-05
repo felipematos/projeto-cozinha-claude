@@ -34,7 +34,7 @@ function wallSides(it) {
 }
 
 // ---------------------------------------------------------------- desenho de um armário (cm, y para cima)
-const FILL = { porta: '#ecd9c0', gaveta: '#f4e6d2', nicho: '#d8c2a2', lavaloucas: '#e4e7ea', fixo: '#dcd6cc', cego: '#dcd6cc' };
+const FILL = { porta: '#ecd9c0', gaveta: '#f4e6d2', nicho: '#d8c2a2', lavaloucas: '#e4e7ea', microondas: '#d3dde8', fixo: '#dcd6cc', cego: '#dcd6cc' };
 const LBL = { porta: 'P', gaveta: 'G', nicho: 'N' };
 
 function elevationSVG(spec, scale) {
@@ -63,6 +63,12 @@ function elevationSVG(spec, scale) {
   for (const p of spec.panels) {
     const x0 = Math.min(X(p.x0), X(p.x1)), w = Math.abs(p.x1 - p.x0), h = p.y1 - p.y0, cx = x0 + w / 2, cy = Y((p.y0 + p.y1) / 2);
     s += `<rect x="${f(x0 + 0.3)}" y="${f(Y(p.y1) + 0.3)}" width="${f(w - 0.6)}" height="${f(h - 0.6)}" fill="${FILL[p.tipo] || '#eee'}" stroke="#5d4a36" stroke-width="${sw}"/>`;
+    if (p.tipo === 'microondas' && p.aparelho) {                               // silhueta do aparelho apoiado na base do vão (tracejada)
+      const a = p.aparelho;
+      s += `<rect x="${f(cx - a.w / 2)}" y="${f(Y(p.y0 + a.h))}" width="${a.w}" height="${a.h}" fill="#eef2f6" stroke="#3a6b8a" stroke-width="${sw}" stroke-dasharray="${f(fs * 0.4)} ${f(fs * 0.3)}"/>`;
+      const afs = Math.min(fs * 0.7, a.w * 0.07);                               // legenda no pé da silhueta (não cobre o rótulo)
+      s += `<text x="${f(cx)}" y="${f(Y(p.y0) - afs * 0.45)}" font-family="${FONT}" font-size="${f(afs)}" fill="#3a6b8a" text-anchor="middle">${tr('micro-ondas')} ${n1(a.w)}×${n1(a.h)}×${n1(a.d)}</text>`;
+    }
     if (p.tipo === 'nicho' && p.prateleiras) s += `<line x1="${f(x0 + 1)}" y1="${f(cy)}" x2="${f(x0 + w - 1)}" y2="${f(cy)}" stroke="#5d4a36" stroke-width="${sw * 1.6}"/>`;
     if (p.tipo === 'porta') {                                                  // indicação de abertura (lado da dobradiça)
       const kx = X(p.knob[0]), hinge = kx > cx ? x0 + 0.6 : x0 + w - 0.6, far = kx > cx ? x0 + w - 0.6 : x0 + 0.6;
@@ -71,7 +77,7 @@ function elevationSVG(spec, scale) {
     if (p.knob) s += `<circle cx="${f(X(p.knob[0]))}" cy="${f(Y(p.knob[1]))}" r="${f(Math.max(1.4, fs * 0.28))}" fill="#1d1b1a"/>`;
     let label;
     if (LBL[p.tipo]) { count[p.tipo] = (count[p.tipo] || 0) + 1; label = `${tr(LBL[p.tipo])}${count[p.tipo]}`; p.ref = label; }
-    else label = p.tipo === 'lavaloucas' ? tr('LAVA-LOUÇAS') : tr('FIXO');
+    else label = p.tipo === 'lavaloucas' ? tr('LAVA-LOUÇAS') : p.tipo === 'microondas' ? tr('MICRO-ONDAS') : tr('FIXO');
     const tfs = Math.min(fs, h * 0.28, w * 0.18);
     s += `<text x="${f(cx)}" y="${f(cy - tfs * 0.15)}" font-family="${FONT}" font-size="${f(tfs)}" font-weight="bold" fill="#2b2118" text-anchor="middle">${label}</text>`;
     if (h > tfs * 2.6 && LBL[p.tipo] && p.tipo !== 'nicho') s += `<text x="${f(cx)}" y="${f(cy + tfs * 0.95)}" font-family="${FONT}" font-size="${f(tfs * 0.8)}" fill="#5d4a36" text-anchor="middle">${n1(w - 0.6)}×${n1(h - 0.6)}</text>`;

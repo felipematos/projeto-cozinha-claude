@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ROOM, roofZ, clearSpan, lenhaChimney } from './data.js';
-import { cabinetSpec } from './marcenaria.js';
+import { cabinetSpec, torreMO, MICROONDAS } from './marcenaria.js';
 import * as T from './textures.js';
 
 const cm = (v) => v / 100;
@@ -97,6 +97,9 @@ export function makeMaterials(hi) {
   M.fogaoFrente = mk(W, { map: T.photo('fogao_frente'), rough: 0.3, lowColor: 0xc4c7ca });
   M.geladeiraFrente = mk(W, { map: T.photo('geladeira_frente'), rough: 0.3, lowColor: 0xf0f0f0 });
   M.llFrente = mk(W, { map: hi && T.lavaLoucasFrente(), rough: 0.3, lowColor: 0xf0f0f0, envInt: 0.6 });
+  M.moFrente = mk(W, { map: hi && T.microondasFrente(), rough: 0.08, metal: 0.35, lowColor: 0x1c1f23 });   // vidro espelhado do micro-ondas
+  M.moCorpo = mk(0xd9d8d3, { rough: 0.35, metal: 0.25, lowColor: 0xd6d5d0 });
+  M.madeiraNicho = mk(hi ? 0xb3977c : 0x8c6a4a, { map: hi && T.photo('madeira_armario_ia_h', { mirror: true }), texSize: 0.75, rough: 0.85 });   // interior do nicho, mais escuro
   M.buffetFrente = mk(W, { map: T.photo('buffet_frente'), rough: 0.6, lowColor: 0x6e4a30 });
   M.talha = mk(W, { map: T.photo('filtro_talha'), rough: 0.8, lowColor: 0xb5653a });
   M.buffet = mk(0x4a2f1f, { rough: 0.55, lowColor: 0x6e4a30 });
@@ -141,7 +144,7 @@ function applyPBR(M) {
   M.calcada.color.set(W); set(M.calcada, T.concretoPBR(), { ts: 1.5 });
   set(M.granilite, T.granilitePBR(), { ts: 0.6 });
   for (const m of [M.inox, M.inoxEscuro, M.inoxEscovado, M.aluminio]) set(m, esc, { ts: 0.3, base: 0.34, n: 0.3 });
-  for (const m of [M.branco, M.esmalte, M.plasticoPreto, M.ceramica]) set(m, esm, { ts: 0.4, base: 0.3 });
+  for (const m of [M.branco, M.esmalte, M.plasticoPreto, M.ceramica, M.moCorpo]) set(m, esm, { ts: 0.4, base: 0.3 });
   for (const m of [M.plasticoFosco, M.barro, M.pedraEscura, M.escuro, M.buffet, M.balanco, M.ferroPreto, M.ferroVelho, M.metalVelho, M.latao, M.lenha, M.cabo, M.antiaderente])
     set(m, fosco, { ts: 0.3, base: 0.8, n: 0.8 });
   M.grama.color.set(W); set(M.grama, T.gramaPBR(), { ts: 2 });
@@ -149,7 +152,7 @@ function applyPBR(M) {
   set(M.telhas, T.telhasPBR(), { ts: 0.9 });
   const az = T.azulejosRelevoPBR(); set(M.azulejo, az, { map: false });
   // madeiras: frestas e veios escuros mais ásperos, partes claras/gastas com mais brilho
-  for (const [m, lo, hi] of [[M.madeira, 0.55, 0.95], [M.madeiraV, 0.55, 0.95], [M.madeiraEscura, 0.6, 1], [M.madeiraClara, 0.6, 1], [M.mesa, 0.3, 0.62], [M.cadeira, 0.38, 0.62], [M.buffetFrente, 0.42, 0.75]]) {
+  for (const [m, lo, hi] of [[M.madeira, 0.55, 0.95], [M.madeiraV, 0.55, 0.95], [M.madeiraNicho, 0.6, 1], [M.madeiraEscura, 0.6, 1], [M.madeiraClara, 0.6, 1], [M.mesa, 0.3, 0.62], [M.cadeira, 0.38, 0.62], [M.buffetFrente, 0.42, 0.75]]) {
     m.roughnessMap = T.roughFrom(m.map, lo, hi); m.roughness = 1;
   }
   // tijolo: junta de argamassa fosca; ferro fundido com brilho irregular
@@ -648,22 +651,64 @@ function roundedBox(w, h, d, r) {
 B.torreLL = (it, M, ctx) => {
   const g = new THREE.Group();
   const W = cm(it.w), D = cm(it.d), H = cm(it.h);
-  const e = cm(it.llElev ?? 50);
-  box(W, H - 0.1, D - 0.02, M.madeira, 0, (H - 0.1) / 2 + 0.1, 0.01, g);
+  const e = cm(it.llElev ?? 50), mo = torreMO(it);
+  const fz = -D / 2 + 0.005;                                   // plano das frentes
+  if (!mo) box(W, H - 0.1, D - 0.02, M.madeira, 0, (H - 0.1) / 2 + 0.1, 0.01, g);
+  else {
+    // corpo em 3 partes: baixo (até a travessa), nicho aberto do micro-ondas, alto (portas)
+    const n0 = cm(mo.y0), n1 = cm(mo.y1), lat = cm(mo.lat), fundo = 0.015, cd = D - 0.02;
+    box(W, n0 - 0.1, cd, M.madeira, 0, (n0 - 0.1) / 2 + 0.1, 0.01, g);
+    box(W, H - n1, cd, M.madeira, 0, (H + n1) / 2, 0.01, g);
+    for (const sx of [-1, 1]) box(lat, n1 - n0, cd, M.madeira, sx * (W - lat) / 2, (n0 + n1) / 2, 0.01, g);
+    box(W - 2 * lat, n1 - n0, fundo, M.madeiraNicho, 0, (n0 + n1) / 2, D / 2 - fundo / 2, g);
+    // forro do vão (base, teto e laterais internas) um pouco mais escuro
+    const iw = W - 2 * lat, id = cd - fundo, iz = 0.01 - fundo / 2;
+    box(iw, 0.004, id, M.madeiraNicho, 0, n0 + 0.002, iz, g);
+    box(iw, 0.004, id, M.madeiraNicho, 0, n1 - 0.002, iz, g);
+    for (const sx of [-1, 1]) box(0.004, n1 - n0 - 0.008, id, M.madeiraNicho, sx * (iw / 2 - 0.002), (n0 + n1) / 2, iz, g);
+    // tomada dedicada no fundo do nicho (canto superior esquerdo de quem olha, visível acima do aparelho)
+    const tom = B.tomada({ w: 7.5, d: 1, h: 11.5 }, M, ctx);
+    tom.rotation.z = Math.PI / 2; tom.position.set(iw / 2 - 0.1, n1 - 0.045, D / 2 - fundo - 0.005); g.add(tom);
+    // micro-ondas apoiado na base, centrado, frente recuada ~1,5 cm do plano das portas
+    const ap = microondas(M, ctx);
+    ap.position.set(0, n0 + 0.004, fz - 0.01 + 0.015 + cm(MICROONDAS.d) / 2); g.add(ap);
+  }
   box(W - 0.02, 0.1, D - 0.08, M.escuro, 0, 0.05, 0.03, g);
   photoBox(0.59, 0.85, 0.03, M.branco, M.llFrente, 0, e + 0.425, -D / 2 - 0.005, g);
   if (ctx.hi) {
-    box(W - 0.01, e - 0.11, 0.02, M.madeiraV, 0, 0.1 + (e - 0.1) / 2, -D / 2 + 0.005, g);
+    box(W - 0.01, e - 0.11, 0.02, M.madeiraV, 0, 0.1 + (e - 0.1) / 2, fz, g);
     knob(g, M, 0, (0.105 + e - 0.005) / 2, -D / 2);   // puxador centralizado na gaveta
-    const upH = H - (e + 0.86), nUp = upH > 0.75 ? 2 : 1, dh = upH / nUp;
+    const up0 = mo ? cm(mo.y1) : e + 0.86;
+    if (mo) box(W - 0.01, cm(mo.y0) - (e + 0.86) - 0.004, 0.02, M.madeira, 0, (e + 0.86 + cm(mo.y0)) / 2, fz, g);   // frente da travessa
+    const upH = H - up0, nUp = upH > 0.75 ? 2 : 1, dh = upH / nUp;
     for (let i = 0; i < nUp; i++) {
-      const y0 = e + 0.86 + dh * i;
-      box(W - 0.01, dh - 0.01, 0.02, M.madeiraV, 0, y0 + dh / 2, -D / 2 + 0.005, g);
+      const y0 = up0 + dh * i;
+      box(W - 0.01, dh - 0.01, 0.02, M.madeiraV, 0, y0 + dh / 2, fz, g);
       knob(g, M, W / 2 - 0.06, i === 0 ? y0 + dh - 0.1 : y0 + 0.1, -D / 2);
     }
   }
   return g;
 };
+
+/** Micro-ondas existente (54 × 31 × 37,5 cm): corpo claro de cantos arredondados, porta de vidro espelhado,
+ *  painel de comandos à direita (T.microondasFrente), puxador embutido e pezinhos. Origem = centro da base, frente = −Z. */
+function microondas(M, ctx) {
+  const g = new THREE.Group();
+  const W = cm(MICROONDAS.w), H = cm(MICROONDAS.h), D = cm(MICROONDAS.d), pe = 0.01, bh = H - pe;
+  const body = new THREE.Mesh(roundedBox(W, bh, D, 0.012), M.moCorpo);
+  body.position.y = pe + bh / 2; body.castShadow = body.receiveShadow = true; g.add(body);
+  // frente: vidro espelhado + painel (textura desenhada), levemente saliente
+  const fr = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.012, bh - 0.012), M.moFrente);
+  fr.rotation.y = Math.PI; fr.position.set(0, pe + bh / 2, -D / 2 - 0.0015); g.add(fr);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(0.008, 0.009, pe, M.escuro, sx * (W / 2 - 0.04), pe / 2, sz * (D / 2 - 0.04), g, 10);
+  if (ctx.hi) {
+    // (+x local = esquerda de quem olha de frente) puxador embutido: fenda vertical entre a porta e o painel (à direita)
+    box(0.006, bh - 0.05, 0.004, M.plasticoPreto, -(W / 2 - 0.006 - 0.09), pe + bh / 2, -D / 2 - 0.003, g);
+    // grelha de ventilação na lateral direita
+    for (let i = 0; i < 6; i++) box(0.002, 0.004, 0.09, M.escuro, -W / 2 - 0.0005, pe + bh * 0.62 + i * 0.012, D * 0.15, g);
+  }
+  return g;
+}
 
 B.suspenso = (it, M, ctx) => {
   // Armário suspenso; it.nichos = índices dos vãos que ficam abertos (nicho com prateleira)

@@ -220,6 +220,7 @@ export function itemMarkup(it, { conflict = false, selected = false, number = nu
       break;
     case 'torreLL':
       g += line(-hw, -hd, hw, hd) + line(hw, -hd, -hw, hd);
+      if (it.mo !== false) g += `<rect x="-27" y="${f(-hd + 1.5)}" width="54" height="37.5" fill="none" stroke="${stroke}" stroke-width="0.4" stroke-dasharray="2 2"/>`;   // micro-ondas no nicho (oculto)
       break;
     case 'suspenso': case 'coifa':
       g += line(-hw, -hd, hw, hd, stroke, 0.6, ' stroke-dasharray="4 3"');

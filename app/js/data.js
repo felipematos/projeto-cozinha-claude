@@ -105,7 +105,7 @@ export const KINDS = {
 // "existe" = móvel atual (medidas do usuário); "novo" = proposto pelo projeto
 export const DEFAULT_ITEMS = [
   // Layout atual do projeto (exportado do app em 2026-11-09); é o que aparece na primeira abertura.
-  {"id": "torre", "kind": "torreLL", "nome": "Torre lava-louças (alta)", "origem": "novo + lava-louças existente", "x": 140.5, "y": 609, "rot": 0, "w": 65, "d": 62, "h": 269, "elev": 0, "llElev": 50},
+  {"id": "torre", "kind": "torreLL", "nome": "Torre lava-louças (alta)", "origem": "novo + lava-louças e micro-ondas existentes", "x": 140.5, "y": 609, "rot": 0, "w": 65, "d": 62, "h": 269, "elev": 0, "llElev": 50, "mo": {"elev": 140, "h": 40}},
   {"id": "bancadaPia", "kind": "bancada", "nome": "Bancada da pia (granilite)", "origem": "novo", "x": 230.5, "y": 609, "rot": 0, "w": 115, "d": 62, "h": 90, "elev": 0},
   {"id": "cuba", "kind": "cuba", "nome": "Pia grande (cuba 80×45)", "origem": "novo", "x": 220, "y": 611, "rot": 0, "w": 70, "d": 40, "h": 2, "elev": 89, "rebaixo": {"prof": 1.5, "esq": 4, "dir": 78, "frente": 3.5, "fundo": 7.5}},
   {"id": "fogao", "kind": "fogao", "nome": "Fogão 6 bocas", "origem": "existe", "x": 395, "y": 490.5, "rot": 270, "w": 76, "d": 66, "h": 97, "elev": 0},

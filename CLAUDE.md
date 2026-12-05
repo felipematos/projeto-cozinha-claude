@@ -30,6 +30,7 @@ Rodar: `python3 -m http.server 8765 --directory app` e abrir `http://localhost:8
 - Filtro de pedra antigo (existe — estrutura de ferro + pedra + talha de barro; 0,54 × 1,50 × 0,54), **ao lado da geladeira**
 - Bancada em **L** em **granilite avermelhado**, com **pia grande**\*
 - Lava-louças grande **em local alto** (existe — 0,59 × 0,85 × 0,59) → torre com **topo alinhado à janela (2,69 m)**
+- **Forno micro-ondas** (existe — 0,54 × 0,31 × 0,375; Brastemp, porta de vidro espelhado com painel de comandos à direita) num **nicho aberto da torre, logo acima da lava-louças**: travessa de madeira de 4 cm sobre o vão da lava-louças, vão útil 60 × 40 cm com base a 1,40 m (folga de ~3 cm nas laterais, ~8 cm acima e ~22 cm atrás), aparelho centrado com a frente ~1,5 cm atrás do plano das portas; tomada dedicada 10 A no fundo do nicho (desenhada no 3D e registrada na nota da marcenaria). Parâmetro `mo: { elev, h }` no item `torreLL` (cm; ausente = ligado com o padrão, `mo: false` desliga); regra única em `torreMO()` (`marcenaria.js`), usada pelo 3D (`B.torreLL` + `microondas()`, frente em canvas `T.microondasFrente`) e pelo PDF (painel `microondas`). Acima do nicho, portas até 2,69 m (2 se o trecho passar de 75 cm)
 - Armários sob a bancada e suspensos sempre que possível\*
 - Armário suspenso em **L** do canto até a janela, **rente à janela e com o topo alinhado ao topo dela (2,69 m)** (base 1,60–1,70 m), com **nicho aberto** em parte dele (`nichos: [índices]` em `suspenso`)
 - **Nichos de temperos** (20 cm de profundidade) **só no trecho lateral (parede direita), até a parede do fundo, e só a fileira de cima** — pendurados logo abaixo do armário, bancada livre embaixo (kind `nicho`, `niveis: 1`)
@@ -61,7 +62,7 @@ Rodar: `python3 -m http.server 8765 --directory app` e abrir `http://localhost:8
 
 \* = não existe hoje; dimensões e desenho inventados no projeto (ver `app/js/data.js`).
 
-**Não incluir** móveis que estão hoje no ambiente mas não estão na lista acima (estante branca, armários brancos, micro-ondas, máquina de lavar roupas, aparador escuro etc.).
+**Não incluir** móveis que estão hoje no ambiente mas não estão na lista acima (estante branca, armários brancos, máquina de lavar roupas, aparador escuro etc.).
 
 ## Medidas extraídas da planta (cm) — devem ser respeitadas rigorosamente
 
