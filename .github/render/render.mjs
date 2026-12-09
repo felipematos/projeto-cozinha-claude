@@ -14,16 +14,14 @@ const save = async (trigger, name) => {
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 900000 }), trigger()]);
   await dl.saveAs(`${out}/${name}.png`); console.log('saved', name);
 };
-await page.waitForTimeout(2000);
-await save(() => tap('[data-act=pngPlan]'), '00-planta');
 await tap('[data-tab=high]');
 await page.waitForSelector('#views button[data-view=pia]', { timeout: 900000 });
 await page.waitForTimeout(25000);
-const views = ['pia', 'piaDetalhe', 'piaDireita', 'piaPorta', 'piaCima', 'cozinha', 'isometrica'];
-let i = 1;
-for (const v of views) {
-  await tap(`#views button[data-view=${v}]`);
-  await page.waitForTimeout(6000);
-  await save(() => tap('#shotBtn'), `${String(i++).padStart(2, '0')}-${v}`);
+const views = [['piaPorta', 4], ['piaCima', 5], ['cozinha', 6]];
+for (const [v, i] of views) {
+  // vista instantânea: a animação de 700 ms não termina a tempo com o render por software
+  await page.evaluate((n) => { setTimeout(() => window.__app.viewers.high.setView(n, true), 0); }, v);
+  await page.waitForTimeout(12000);
+  await save(() => tap('#shotBtn'), `${String(i).padStart(2, '0')}-${v}`);
 }
 await browser.close();
