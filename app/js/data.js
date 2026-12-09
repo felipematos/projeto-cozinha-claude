@@ -105,9 +105,11 @@ export const KINDS = {
 // "existe" = móvel atual (medidas do usuário); "novo" = proposto pelo projeto
 export const DEFAULT_ITEMS = [
   // Layout atual do projeto (exportado do app em 2026-11-09); é o que aparece na primeira abertura.
+  // 2026-12-09: pia com o centro a 1,40 m do batente da porta (x 103 → 243, quase no eixo da janela, 237) e 2 torneiras de parede;
+  // o escorredor acompanha a pia (mesma folga de 8 cm).
   {"id": "torre", "kind": "torreLL", "nome": "Torre lava-louças (alta)", "origem": "novo + lava-louças e micro-ondas existentes", "x": 140.5, "y": 609, "rot": 0, "w": 65, "d": 62, "h": 269, "elev": 0, "llElev": 50, "mo": {"elev": 140, "h": 40}},
   {"id": "bancadaPia", "kind": "bancada", "nome": "Bancada da pia (granilite)", "origem": "novo", "x": 230.5, "y": 609, "rot": 0, "w": 115, "d": 62, "h": 90, "elev": 0},
-  {"id": "cuba", "kind": "cuba", "nome": "Pia grande (cuba 80×45)", "origem": "novo", "x": 220, "y": 611, "rot": 0, "w": 70, "d": 40, "h": 2, "elev": 89, "rebaixo": {"prof": 1.5, "esq": 4, "dir": 78, "frente": 3.5, "fundo": 7.5}},
+  {"id": "cuba", "kind": "cuba", "nome": "Pia grande (cuba 80×45)", "origem": "novo", "x": 243, "y": 611, "rot": 0, "w": 70, "d": 40, "h": 2, "elev": 89, "torneiras": 2, "rebaixo": {"prof": 1.5, "esq": 4, "dir": 78, "frente": 3.5, "fundo": 7.5}},
   {"id": "fogao", "kind": "fogao", "nome": "Fogão 6 bocas", "origem": "existe", "x": 395, "y": 490.5, "rot": 270, "w": 76, "d": 66, "h": 97, "elev": 0},
   {"id": "lenha", "kind": "fogaoLenha", "nome": "Fogão a lenha (forno elevado + 1 trempe)", "origem": "novo", "x": 395.5, "y": 255.5, "rot": 270, "w": 110, "d": 65, "h": 85, "elev": 0},
   {"id": "geladeira", "kind": "geladeira", "nome": "Geladeira", "origem": "existe", "x": 41, "y": 437, "rot": 90, "w": 82, "d": 82, "h": 190, "elev": 0},
@@ -130,7 +132,7 @@ export const DEFAULT_ITEMS = [
   {"origem": "novo", "id": "ervas", "kind": "acessorios", "variante": "ervas", "nome": "Vasos de ervas no peitoril", "x": 422, "y": 370, "rot": 270, "w": 60, "d": 12, "h": 25, "elev": 115},
   {"origem": "novo", "id": "centroMesa", "kind": "acessorios", "variante": "mesa", "nome": "Centro de mesa (fruteira e flores)", "x": 222, "y": 205, "rot": 270, "w": 40, "d": 25, "h": 25, "elev": 83},
   {"id": "armarioCopa", "kind": "armarioBaixo", "nome": "Armário baixo ao lado do buffet", "origem": "novo", "x": 28, "y": 72.5, "rot": 90, "w": 120, "d": 56, "h": 86, "elev": 0},
-  {"id": "escorredor", "kind": "escorredor", "nome": "Escorredor de louça e talheres (42×32×16,5)", "origem": "novo", "x": 284, "y": 622, "rot": 0, "w": 42, "d": 32, "h": 16.5, "elev": 88.5},
+  {"id": "escorredor", "kind": "escorredor", "nome": "Escorredor de louça e talheres (42×32×16,5)", "origem": "novo", "x": 307, "y": 622, "rot": 0, "w": 42, "d": 32, "h": 16.5, "elev": 88.5},
   {"id": "ganchosPanos2", "kind": "ganchos", "variante": "panos", "nome": "Ganchos – panos e toalhas (sob o armário)", "origem": "novo", "x": 347, "y": 638.5, "rot": 0, "w": 26, "d": 3, "h": 30, "elev": 125},
   {"kind": "tomada", "origem": "novo", "w": 7.5, "d": 1, "h": 11.5, "id": "tomadaFogao", "nome": "Tomada – sobre o fogão a gás (acendimento)", "x": 427.5, "y": 466, "rot": 270, "elev": 109},
   {"kind": "tomada", "origem": "novo", "w": 7.5, "d": 1, "h": 11.5, "id": "tomadaBancada", "nome": "Tomada – bancada lateral", "x": 427.5, "y": 570, "rot": 270, "elev": 104},
