@@ -3,7 +3,8 @@ import { ROOM, DEFAULT_ITEMS, KINDS } from './data.js';
 import { t, tn } from './i18n.js';
 
 const LS_KEY = 'cozinha-layout-v1';
-const GEOM = 2; // v2: lado direito em 4,28 m (pilares 30×30) e parede do fundo a partir de 1,08 m
+const GEOM = 3; // v2: lado direito em 4,28 m (pilares 30×30) e parede do fundo a partir de 1,08 m
+                // v3: pia com o centro a 1,40 m do batente da porta + 2 torneiras de parede
 const LS_VERSIONS = 'cozinha-versoes-v1';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -51,7 +52,21 @@ export function loadLocal() {
 }
 /** Ajusta layouts salvos com a geometria antiga (face direita em 440, parede do fundo a partir de 90). */
 export function migrateGeom(items, geom) {
-  if ((geom || 1) >= GEOM) return items;
+  const v = geom || 1;
+  if (v >= GEOM) return items;
+  if (v < 2) migrateV2(items);
+  if (v < 3) {
+    // pia que ainda está na posição antiga do layout proposto (x 220) vai para 1,40 m do batente, com 2 torneiras
+    const cu = items.find((i) => i.kind === 'cuba' && Math.abs(i.x - 220) < 1.5 && Math.abs(i.y - 611) < 1.5);
+    if (cu) {
+      cu.x = 243; cu.torneiras ??= 2;
+      const es = items.find((i) => i.kind === 'escorredor' && Math.abs(i.x - 284) < 1.5 && Math.abs(i.y - 622) < 1.5);
+      if (es) es.x = 307;
+    }
+  }
+  return items;
+}
+function migrateV2(items) {
   const shift = ROOM.innerRight - 440; // −12
   for (const it of items) {
     const b = aabb(it, footprint(it));
@@ -64,7 +79,6 @@ export function migrateGeom(items, geom) {
   if (fo && near(fo, 300, 376)) fo.x += shift;
   if (co && Math.abs(co.x - 338) < 1.5) co.x += shift;
   if (bp && near(bp, 160, 300)) { bp.w = 115; bp.x = 173 + 115 / 2; }
-  return items;
 }
 export const migrateItems = (items, geom) => migrateGeom(JSON.parse(JSON.stringify(items)), geom);
 

@@ -377,18 +377,23 @@ B.cuba = (it, M, ctx) => {
   const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.004, bevelEnabled: false }), M.inox);
   rim.rotation.x = -Math.PI / 2; rim.position.y = top + 0.0005; g.add(rim);
   cyl(0.025, 0.025, 0.004, M.escuro, 0, top - depth + 0.004, 0.0, g);
-  // torneira de PAREDE (latão): sai da parede atrás da cuba, a ~20 cm acima da bancada (abaixo do peitoril da janela)
+  // torneiras de PAREDE (latão): saem da parede atrás da cuba, a ~20 cm acima da bancada (abaixo do peitoril da janela).
+  // it.torneiras = quantas (padrão 1); com mais de uma, ficam equidistantes: vãos iguais entre as bordas da cuba e entre elas.
   const zw = cm(wallDistBehind(it));            // distância do centro da cuba até a parede de trás (eixo local +Z)
   const fy = top + 0.20, spout = Math.max(0.18, zw - 0.02);
-  const flange = cyl(0.032, 0.032, 0.012, M.latao, 0, fy, zw - 0.006, g, 24); flange.rotation.x = Math.PI / 2;
-  const body = cyl(0.016, 0.016, 0.07, M.latao, 0, fy, zw - 0.045, g, 16); body.rotation.x = Math.PI / 2;
-  cyl(0.02, 0.02, 0.03, M.latao, 0, fy, zw - 0.075, g, 16).rotation.x = Math.PI / 2;
-  // registro em cruzeta
-  cyl(0.008, 0.008, 0.035, M.latao, 0, fy + 0.03, zw - 0.075, g, 10);
-  for (const ry of [0, Math.PI / 2]) { const c = box(0.07, 0.008, 0.008, M.latao, 0, fy + 0.05, zw - 0.075, g); c.rotation.y = ry + Math.PI / 4; }
-  if (ctx.hi) cyl(0.011, 0.011, 0.006, M.branco, 0, fy + 0.057, zw - 0.075, g, 12);
-  // bica: avança até o centro da cuba e curva para baixo
-  tube([[0, fy, zw - 0.085], [0, fy + 0.005, zw - 0.085 - spout * 0.6], [0, fy - 0.01, zw - 0.085 - spout * 0.92], [0, fy - 0.05, zw - 0.085 - spout]], 0.011, M.latao, g);
+  const n = Math.max(1, Math.round(it.torneiras ?? 1));
+  for (let i = 0; i < n; i++) {
+    const tx = W * ((i + 1) / (n + 1) - 0.5);
+    const flange = cyl(0.032, 0.032, 0.012, M.latao, tx, fy, zw - 0.006, g, 24); flange.rotation.x = Math.PI / 2;
+    const body = cyl(0.016, 0.016, 0.07, M.latao, tx, fy, zw - 0.045, g, 16); body.rotation.x = Math.PI / 2;
+    cyl(0.02, 0.02, 0.03, M.latao, tx, fy, zw - 0.075, g, 16).rotation.x = Math.PI / 2;
+    // registro em cruzeta
+    cyl(0.008, 0.008, 0.035, M.latao, tx, fy + 0.03, zw - 0.075, g, 10);
+    for (const ry of [0, Math.PI / 2]) { const c = box(0.07, 0.008, 0.008, M.latao, tx, fy + 0.05, zw - 0.075, g); c.rotation.y = ry + Math.PI / 4; }
+    if (ctx.hi) cyl(0.011, 0.011, 0.006, M.branco, tx, fy + 0.057, zw - 0.075, g, 12);
+    // bica: avança até o centro da cuba (em profundidade) e curva para baixo
+    tube([[tx, fy, zw - 0.085], [tx, fy + 0.005, zw - 0.085 - spout * 0.6], [tx, fy - 0.01, zw - 0.085 - spout * 0.92], [tx, fy - 0.05, zw - 0.085 - spout]], 0.011, M.latao, g);
+  }
   return g;
 };
 

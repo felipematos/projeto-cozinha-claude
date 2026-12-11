@@ -55,6 +55,11 @@ export const VIEWS = {
   lenha:    { nome: 'Fogão a lenha', pos: [180, 360, 160], alvo: [420, 480, 110] },
   isometrica: { nome: 'Isométrica (sem telhado)', pos: [980, -330, 900], alvo: [230, 330, 40], semTelhado: true },
   topo:     { nome: 'Superior (sem telhado)', pos: [230, 321, 1250], alvo: [230, 320, 0], semTelhado: true },
+  pia:          { nome: 'Pia (frente)', pos: [243, 430, 165], alvo: [243, 632, 100] },
+  piaDetalhe:   { nome: 'Pia (detalhe das torneiras)', pos: [243, 548, 138], alvo: [243, 634, 102] },
+  piaDireita:   { nome: 'Pia (de lado, pelo fogão)', pos: [345, 500, 170], alvo: [232, 628, 98] },
+  piaPorta:     { nome: 'Pia (de lado, pela porta)', pos: [110, 505, 168], alvo: [255, 628, 98] },
+  piaCima:      { nome: 'Pia (de cima, sem telhado)', pos: [243, 548, 390], alvo: [243, 612, 88], semTelhado: true },
 };
 
 export class Viewer {

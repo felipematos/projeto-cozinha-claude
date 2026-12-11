@@ -95,6 +95,8 @@ const EN = {
   // ---- vistas 3D
   'Do quintal (frente)': 'From the backyard (front)', 'Do fundo (porta da casa)': 'From the back (house door)',
   'Isométrica (sem telhado)': 'Isometric (no roof)', 'Superior (sem telhado)': 'Top (no roof)',
+  'Pia (frente)': 'Sink (front)', 'Pia (detalhe das torneiras)': 'Sink (faucet detail)', 'Pia (de lado, pelo fogão)': 'Sink (side, from the stove)',
+  'Pia (de lado, pela porta)': 'Sink (side, from the door)', 'Pia (de cima, sem telhado)': 'Sink (from above, no roof)',
   // ---- PDF da planta
   'Planta baixa — layout proposto · escala 1:50 (A4) · medidas em cm · {d}': 'Floor plan — proposed layout · scale 1:50 (A4) · dimensions in cm · {d}',
   'Quadro de móveis e equipamentos': 'Furniture and equipment schedule', 'Item': 'Item', 'L × P × A': 'W × D × H', 'Origem': 'Source',

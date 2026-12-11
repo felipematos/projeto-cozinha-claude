@@ -185,7 +185,9 @@ export function itemMarkup(it, { conflict = false, selected = false, number = nu
       if (rb?.prof) g += `<rect x="${f(-hw - (rb.esq || 0))}" y="${f(-hd - (rb.frente || 0))}" width="${f(w + (rb.esq || 0) + (rb.dir || 0))}" height="${f(d + (rb.frente || 0) + (rb.fundo || 0))}" rx="2" fill="#c98e7c" fill-opacity="0.35" stroke="${stroke}" stroke-width="0.6" stroke-dasharray="3 2"/>`;
       g += `<rect x="${f(-hw)}" y="${f(-hd)}" width="${f(w)}" height="${f(d)}" rx="6" fill="${st.fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
       g += `<rect x="${f(-hw + 3)}" y="${f(-hd + 3)}" width="${f(w - 6)}" height="${f(d - 6)}" rx="5" fill="none" stroke="${stroke}" stroke-width="0.5"/>`;
-      g += circ(0, 0, 3) + circ(0, hd + 4, 2.5, stroke);
+      g += circ(0, 0, 3);
+      const nt = Math.max(1, Math.round(it.torneiras ?? 1));          // torneiras de parede, equidistantes
+      for (let i = 0; i < nt; i++) g += circ(w * ((i + 1) / (nt + 1) - 0.5), hd + 4, 2.5, stroke);
       break;
     }
     default:
